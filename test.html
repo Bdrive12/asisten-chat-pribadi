@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten Chat UMKM Menjahit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .chat-wrapper {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #db2777;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .title-area h1 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .title-area span {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .chat-log {
+      padding: 12px;
+      flex: 1;
+      overflow-y: auto;
+      background: #f9fafb;
+    }
+
+    .msg {
+      max-width: 80%;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      margin-left: auto;
+      background: #db2777;
+      color: white;
+      border-bottom-right-radius: 2px;
+    }
+
+    .msg.bot {
+      margin-right: auto;
+      background: #e5e7eb;
+      color: #111827;
+      border-bottom-left-radius: 2px;
+    }
+
+    .chat-input-area {
+      border-top: 1px solid #e5e7eb;
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-input-area button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #db2777;
+      color: white;
+      font-weight: 500;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      padding: 0 16px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-wrapper">
+    <div class="chat-header">
+      <div class="avatar">M</div>
+      <div class="title-area">
+        <h1>Asisten Menjahit & Rias</h1>
+        <span>Siap bantu pelanggan</span>
+      </div>
+    </div>
+    <div class="hint">
+      Contoh: "harga baju wisuda", "alamat", "kontak WA", "tata rias"
+    </div>
+    <div class="chat-log" id="chat-log"></div>
+    <div class="chat-input-area">
+      <input id="chat-input" type="text" placeholder="Tulis pesan..." autocomplete="off" />
+      <button id="send-btn">Kirim</button>
+    </div>
+  </div>
+
+  <script>
+    const chatLog = document.getElementById('chat-log');
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    function addMessage(text, sender = 'bot') {
+      const div = document.createElement('div');
+      div.classList.add('msg', sender);
+      div.textContent = text;
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    // --- RULE JAWABAN ASISTEN ---
+    function generateBotReply(message) {
+      const msg = message.toLowerCase();
+
+      if (msg.includes("alamat") || msg.includes("lokasi")) {
+        return "Alamat kami:\n📍 Jln. Hamka No.22, Parak Juar, Batusangkar.\n\nSilakan datang atau hubungi kami via WhatsApp 😊";
+      }
+
+      if (msg.includes("wa") || msg.includes("kontak") || msg.includes("nomor")) {
+        return "Kontak WhatsApp UMKM:\n📞 085274692107\nKlik saja untuk chat langsung 😉";
+      }
+
+      if (msg.includes("baju penganten") || msg.includes("pengantin")) {
+        return "Kami menerima jahit **baju penganten (khusus perempuan)**.\nMulai dari desain, ukuran, hingga finishing.\nBahan bisa dari pelanggan atau disediakan.\n\nUntuk konsultasi: WA 085274692107 💗";
+      }
+
+      if (msg.includes("baju wisuda") || msg.includes("wisuda")) {
+        return "Layanan jahit **baju wisuda perempuan** tersedia.\nHasil rapi, ukuran pas badan, dan bisa request model.\n\nMau lihat contoh model? Chat kami via WA.";
+      }
+
+      if (msg.includes("tata rias") || msg.includes("rias")) {
+        return "Kami menyediakan **tata rias** untuk:\n• Prewedding\n• Wisuda\n• Akad\n• Pesta\n\nBooking melalui WA 085274692107 💄✨";
+      }
+
+      if (msg.includes("harga") || msg.includes("biaya")) {
+        return "Kisaran harga jasa kami:\n👗 Baju Wisuda: mulai Rp 150.000\n💍 Baju Penganten (cewek): menyesuaikan desain\n💄 Tata rias: mulai Rp 150.000\n\nCek detail lebih lanjut via WhatsApp ya!";
+      }
+
+      if (msg.includes("buka") || msg.includes("jam")) {
+        return "Jam operasional:\nSenin – Sabtu: 09.00 – 20.00\nMinggu: 10.00 – 17.00";
+      }
+
+      if (msg.includes("model") || msg.includes("contoh")) {
+        return "Untuk contoh model baju & rias, silakan chat kami via WA 📞 085274692107.\nKami kirimkan katalog langsung.";
+      }
+
+      return "Oke, bro. Untuk info lengkap, kamu bisa tanya apa saja seperti:\n• harga baju wisuda\n• baju penganten\n• tata rias\n• alamat\n• kontak WA\n\nAku siap bantu pelanggan 👍";
+    }
+
+    function handleUserMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(text, 'user');
+      input.value = '';
+
+      const reply = generateBotReply(text);
+      setTimeout(() => addMessage(reply, 'bot'), 200);
+    }
+
+    sendBtn.addEventListener('click', handleUserMessage);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleUserMessage();
+    });
+
+    addMessage(
+      "Halo! 👋\nSaya asisten dari UMKM menjahit & tata rias.\nSilakan tanya tentang baju wisuda, baju penganten, harga, atau lokasi."
+    );
+  </script>
+</body>
+</html>
